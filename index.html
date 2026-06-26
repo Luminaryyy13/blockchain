@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CertChain - Anti-Forgery Certs</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-area">
+            <div class="avatar-circle">
+                <i class="fa-solid fa-ribbon"></i>
+            </div>
+            <div class="logo-text">
+                <h2>CertChain</h2>
+                <p>Anti-Forgery Certs</p>
+            </div>
+        </div>
+
+        <nav class="menu-container">
+            <a href="#" class="menu-link active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-border-all"></i> Dashboard</a>
+            <a href="#" class="menu-link" onclick="switchTab('terbitkan', this)"><i class="fa-solid fa-file-circle-plus"></i> Terbitkan</a>
+            <a href="#" class="menu-link" onclick="switchTab('verifikasi', this)"><i class="fa-solid fa-shield-halved"></i> Verifikasi</a>
+            <a href="#" class="menu-link" onclick="switchTab('galeri', this)"><i class="fa-solid fa-images"></i> Galeri</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="meta-row">
+                <span>Jaringan</span>
+                <strong class="text-green" id="networkName">Belum Terhubung</strong>
+            </div>
+            <div class="meta-row">
+                <span>Contract</span>
+                <strong class="text-purple" id="contractAddress">-</strong>
+            </div>
+            <div class="meta-row">
+                <span>Solidity</span>
+                <strong class="text-gray">^0.8.24</strong>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h2 id="pageTitle">Dashboard</h2>
+            <button class="btn-connect-wallet" id="walletBtn" onclick="connectMetaMask()">
+                <i class="fa-solid fa-wallet"></i> Hubungkan Wallet
+            </button>
+        </header>
+
+        <section id="dashboardPage" class="app-page active">
+            <div class="stats-container">
+                <div class="card-stat">
+                    <div class="icon-wrapper bg-light-purple"><i class="fa-solid fa-award"></i></div>
+                    <div class="stat-info"><h3>6</h3><p>Total Sertifikat</p></div>
+                </div>
+                <div class="card-stat">
+                    <div class="icon-wrapper bg-light-green"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-info"><h3>5</h3><p>Terverifikasi</p></div>
+                </div>
+                <div class="card-stat">
+                    <div class="icon-wrapper bg-light-orange"><i class="fa-solid fa-clock"></i></div>
+                    <div class="stat-info"><h3>1</h3><p>Menunggu Konfirmasi</p></div>
+                </div>
+                <div class="card-stat">
+                    <div class="icon-wrapper bg-light-blue"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="stat-info"><h3 id="ethBlockDisplay">0</h3><p>Block Node Terakhir</p></div>
+                </div>
+            </div>
+
+            <div class="dashboard-mid-grid">
+                
+                <div class="panel-box chart-box">
+                    <h3>Penerbitan Sertifikat</h3>
+                    <p class="subtitle">6 bulan terakhir</p>
+                    <div class="chart-container-flex">
+                        <div class="y-axis">
+                            <span>Max</span><span>-</span><span>-</span><span>-</span><span>0</span>
+                        </div>
+                        <div style="flex:1;">
+                            <svg viewBox="0 0 500 150" class="svg-chart">
+                                <path id="chartLine" d="M 0 130 L 500 130" fill="none" stroke="#6366f1" stroke-width="4"></path>
+                                <path id="chartFill" d="M 0 130 L 500 130 L 500 150 L 0 150 Z" fill="url(#chartGrad)" opacity="0.15"></path>
+                                <defs>
+                                    <linearGradient id="chartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#6366f1"></stop>
+                                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="chart-months" id="chartMonths">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-box security-box">
+                    <h3>Lapisan Keamanan (KJB)</h3>
+                    <ul class="sec-list">
+                        <li><div class="sec-item-left"><i class="fa-solid fa-fingerprint icon-sec"></i> SHA-256 Data Hashing</div><i class="fa-solid fa-circle-check check-success"></i></li>
+                        <li><div class="sec-item-left"><i class="fa-solid fa-lock icon-sec"></i> Immutable Blockchain</div><i class="fa-solid fa-circle-check check-success"></i></li>
+                        <li><div class="sec-item-left"><i class="fa-solid fa-shield-halved icon-sec"></i> Smart Contract Valid</div><i class="fa-solid fa-circle-check check-success"></i></li>
+                        <li><div class="sec-item-left"><i class="fa-solid fa-bolt icon-sec"></i> Real-time Detection</div><i class="fa-solid fa-circle-check check-success"></i></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="banner-shortcuts">
+                <div class="shortcut-item grad-blue" onclick="switchTab('terbitkan', document.querySelectorAll('.menu-link')[1])">
+                    <div class="short-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                    <div class="short-text"><h4>Terbitkan</h4><p>Sertifikat baru</p></div>
+                </div>
+                <div class="shortcut-item grad-purple" onclick="switchTab('verifikasi', document.querySelectorAll('.menu-link')[2])">
+                    <div class="short-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="short-text"><h4>Verifikasi</h4><p>Cek & uji sertifikat</p></div>
+                </div>
+                <div class="shortcut-item grad-teal" onclick="switchTab('galeri', document.querySelectorAll('.menu-link')[3])">
+                    <div class="short-icon"><i class="fa-solid fa-images"></i></div>
+                    <div class="short-text"><h4>Galeri</h4><p>Semua sertifikat</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="terbitkanPage" class="app-page">
+            <div id="stepForm" class="panel-box content-form-container step-view active">
+                <div class="form-title-area">
+                    <h3>Terbitkan Sertifikat</h3>
+                    <p>Data akan di-hash SHA-256 dan disimpan permanen di blockchain.</p>
+                </div>
+                <div class="form-double-column">
+                    <div class="field-block">
+                        <label>Nama Penerima</label>
+                        <input type="text" id="certNama" placeholder="Contoh: Budi Santoso">
+                    </div>
+                    <div class="field-block">
+                        <label>Email</label>
+                        <input type="email" id="certEmail" placeholder="Contoh: budi@email.com">
+                    </div>
+                    <div class="field-block full-width">
+                        <label>Nama Kursus / Program</label>
+                        <input type="text" id="certKursus" placeholder="Contoh: Blockchain Developer">
+                    </div>
+                    <div class="field-block">
+                        <label>Penerbit</label>
+                        <input type="text" id="certPenerbit" placeholder="Universitas Indonesia">
+                    </div>
+                    <div class="field-block">
+                        <label>Tanggal Kelulusan</label>
+                        <input type="date" id="certTanggal">
+                    </div>
+                    <div class="field-block full-width">
+                        <label>Nilai / Grade</label>
+                        <input type="text" id="certNilai" placeholder="Contoh: A / 95">
+                    </div>
+                </div>
+                <button class="btn-submit-action" onclick="showConfirmation()">Lanjut ke Konfirmasi &rarr;</button>
+                <div id="formErrorBox" class="response-status error hidden" style="margin-top: 15px;"></div>
+            </div>
+
+            <div id="stepConfirm" class="panel-box content-form-container step-view">
+                <div class="form-title-area" style="text-align: left; margin-bottom: 20px;">
+                    <h3>Konfirmasi Data</h3>
+                    <p>Periksa sebelum mendaftarkan ke blockchain. Data tidak bisa diubah setelah terdaftar.</p>
+                </div>
+                <div class="confirm-data-box">
+                    <div class="c-row"><span>Nama</span><strong id="c_nama"></strong></div>
+                    <div class="c-row"><span>Email</span><strong id="c_email"></strong></div>
+                    <div class="c-row"><span>Kursus</span><strong id="c_kursus"></strong></div>
+                    <div class="c-row"><span>Penerbit</span><strong id="c_penerbit"></strong></div>
+                    <div class="c-row"><span>Tanggal</span><strong id="c_tanggal"></strong></div>
+                    <div class="c-row"><span>Nilai</span><strong id="c_nilai"></strong></div>
+                    <div class="c-hash-row">
+                        <span>SHA-256 HASH (AKAN DIREKAM)</span>
+                        <div class="hash-string" id="c_hash"></div>
+                    </div>
+                </div>
+                <div class="alert-warning">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Data yang sudah terdaftar di blockchain bersifat permanen dan tidak dapat diubah atau dihapus.
+                </div>
+                <div class="action-buttons-row">
+                    <button class="btn-secondary" onclick="backToForm()">Edit Data</button>
+                    <button class="btn-primary-purple" onclick="submitToBlockchain()">Daftarkan ke Blockchain</button>
+                </div>
+            </div>
+
+            <div id="stepSuccess" class="step-view text-center">
+                <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <h2 class="success-title">Berhasil Diterbitkan!</h2>
+                <p class="success-subtitle">Terdaftar permanen di blockchain • tidak dapat dipalsukan</p>
+                <div class="cert-preview-wrapper" id="certPreviewSVG"></div>
+                <div class="btn-verified-badge"><i class="fa-solid fa-circle-check"></i> VERIFIED ON BLOCKCHAIN</div>
+                <button class="btn-download" onclick="downloadCertificateSVG()"><i class="fa-solid fa-download"></i> Unduh Sertifikat (.svg)</button>
+                <div class="hash-details-box">
+                    <div class="h-label">SHA-256 HASH</div>
+                    <div class="h-box"><span id="final_sha"></span> <i class="fa-regular fa-copy" onclick="copyText('final_sha')"></i></div>
+                    <div class="h-label">TRANSACTION HASH</div>
+                    <div class="h-box"><span id="final_tx"></span> <i class="fa-regular fa-copy" onclick="copyText('final_tx')"></i></div>
+                </div>
+                <button class="btn-outline-wide" onclick="resetForm()">Terbitkan Sertifikat Lain</button>
+            </div>
+        </section>
+
+        <section id="verifikasiPage" class="app-page">
+            <div class="panel-box content-form-container">
+                <div class="form-title-area" style="margin-bottom: 25px;">
+                    <h3>Verifikasi Sertifikat</h3>
+                    <p>Cek keaslian dan tarik data sertifikat langsung dari jaringan blockchain.</p>
+                </div>
+                <div class="verify-input-wrapper">
+                    <label style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:8px; display:block;">MASUKKAN TRANSACTION HASH (BUKTI JEJAK)</label>
+                    <div class="search-bar-row">
+                        <input type="text" id="verifyInputHash" placeholder="0x...">
+                        <button class="btn-search-trigger" onclick="executeVerify()"><i class="fa-solid fa-shield-halved"></i> Cek</button>
+                    </div>
+                </div>
+                <div id="verifyResponseBox" class="response-status hidden" style="margin-top:20px;"></div>
+                <div id="verifyCertResult" style="margin-top: 30px;"></div>
+            </div>
+        </section>
+
+        <section id="galeriPage" class="app-page">
+            <div class="gallery-header-row">
+                <div>
+                    <h3>Galeri Sertifikat</h3>
+                    <p class="subtitle"><span id="galleryCount">0</span> terdaftar di sesi ini</p>
+                </div>
+            </div>
+            <div class="gallery-cards-grid" id="galleryWrapper"></div>
+        </section>
+
+        <div class="modal-overlay" id="certModal">
+            <div class="modal-content text-center">
+                <button class="btn-close-modal" onclick="closeCertModal()"><i class="fa-solid fa-xmark"></i></button>
+                <div class="cert-preview-wrapper" id="modalCertSVG" style="margin-top: 10px; border-top: 5px solid #6366f1;"></div>
+                <div class="btn-verified-badge" style="margin-top: -15px; margin-bottom: 20px;"><i class="fa-solid fa-circle-check"></i> VERIFIED ON BLOCKCHAIN</div>
+                <button class="btn-primary-purple" style="width: 100%; max-width: 400px; margin: 0 auto 25px auto; display: block; border-radius: 12px; padding: 14px; font-size: 15px;" onclick="downloadCertificateSVG()">
+                    <i class="fa-solid fa-download"></i> Unduh Sertifikat (.svg)
+                </button>
+                <div class="hash-details-box" style="text-align: left; max-width: 100%;">
+                    <div class="h-label">SHA-256 HASH</div>
+                    <div class="h-box"><span id="modalShaHash"></span> <i class="fa-regular fa-copy" onclick="copyText('modalShaHash')"></i></div>
+                    <div class="h-label">TRANSACTION HASH</div>
+                    <div class="h-box"><span id="modalTxHash"></span> <i class="fa-regular fa-copy" onclick="copyText('modalTxHash')"></i></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
